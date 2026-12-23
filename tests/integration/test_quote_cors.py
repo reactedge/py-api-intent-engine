@@ -11,6 +11,7 @@ PATH = "/v1/intent/interpret"
 
 def make_client(monkeypatch, frontend_url=None):
     monkeypatch.delenv("FRONTEND_URL", raising=False)
+    monkeypatch.delenv("ALLOWED_ORIGINS", raising=False)
     if frontend_url:
         monkeypatch.setenv("FRONTEND_URL", frontend_url)
     config = Settings(_env_file=None)

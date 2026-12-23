@@ -6,7 +6,11 @@ services:
     ports:
       - "8000:8000"
     environment:
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost,http://localhost:5173}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-${FRONTEND_URL:-http://localhost,http://localhost:5173}}
+      CDN_FOLDER: ${CDN_FOLDER:-cdn}
+      INTENT_PROMPT_URL: ${INTENT_PROMPT_URL:-}
+      ATTRIBUTE_SETTING_URL: ${ATTRIBUTE_SETTING_URL:-}
+      RECOMMENDATION_PROMPT_URL: ${RECOMMENDATION_PROMPT_URL:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
       OPENAI_PERFORMANCE: ${OPENAI_PERFORMANCE:-0.2}
