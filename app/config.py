@@ -6,7 +6,7 @@ import json
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 class Settings(BaseSettings):
-    frontend_url: str = "http://localhost"
+    frontend_url: str = "http://localhost,http://localhost:5173"
     env: str = "dev"
     openai_api_key: Optional[str] = None
     intent_prompt_url: Optional[str] = None

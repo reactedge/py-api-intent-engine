@@ -5,15 +5,23 @@
 From the repository root:
 
 ```bash
-OPENAI_API_KEY=... docker compose -f services/intent-engine/compose.yaml up --build
+OPENAI_API_KEY=... docker compose up --build
 ```
 
 The API listens on `http://localhost:8000`. Without an OpenAI key, quote recommendations use the local text-match fallback. For a deployed widget, set `INTENT_API_BASE_URL` in the environment configuration to the externally reachable service URL.
 
+The default browser origins are `http://localhost` and `http://localhost:5173`.
+Set `FRONTEND_URL` to a comma-separated list of exact origins to replace these defaults.
+Include the scheme and any non-default port, with no trailing slash.
+Recreate the Compose service after changing this setting.
+
+Without an interpretation prompt, `POST /v1/intent/interpret` returns an empty
+filter list so Quote can continue to product recommendations.
+
 Run the focused quote API test in Docker:
 
 ```bash
-docker compose -f services/intent-engine/compose.yaml run --rm --entrypoint pytest intent-engine -q tests/unit/test_quote_recommendations.py
+docker compose run --rm --entrypoint pytest intent-engine -q tests/unit/test_quote_recommendations.py
 ```
 
 Quote sends `POST /v1/intent/recommend` with `intentText`, an empty `filters` object, and candidate products. The response contains ordered `suggestions` with product SKUs.

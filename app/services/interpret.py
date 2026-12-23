@@ -14,6 +14,7 @@ def interpret_intent(req, prompt_override=None):
     if not prompt:
         return {
             "signals": {},
+            "filters": [],
             "confidence": 0.0
         }
 
