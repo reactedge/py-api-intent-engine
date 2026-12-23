@@ -2,6 +2,9 @@ import requests
 from app.config import settings
 
 def load_interpretation_prompt():
+    if not settings.intent_prompt_url:
+        return None
+
     try:
         response = requests.get(settings.intent_prompt_url, timeout=2)
         response.raise_for_status()

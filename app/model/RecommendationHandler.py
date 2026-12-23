@@ -21,6 +21,9 @@ class RecommendationHandler:
         self.temperature = temperature
 
     def get_suggestions(self, model_input: dict, prompt: str, store: str) -> RecommendationResponse:
+        if not settings.openai_api_key:
+            return {"suggestions": []}
+
         try:
             client = OpenAI(api_key=settings.openai_api_key)
             completion = client.chat.completions.create(

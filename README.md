@@ -1,35 +1,56 @@
 # ReactEdge Intent Engine
 
-## Run with Docker Compose
+## Local configuration
 
-From the repository root:
+From the repository root, copy the example once and start the API.
 
 ```bash
-OPENAI_API_KEY=... docker compose -f services/intent-engine/compose.yaml up --build
+cp -n .env.example .env
+docker compose up --build
 ```
 
-The API listens on `http://localhost:8000`. Without an OpenAI key, quote recommendations use the local text-match fallback. For a deployed widget, set `INTENT_API_BASE_URL` in the environment configuration to the externally reachable service URL.
+The service reads `.env` from the repository root. Process environment variables
+override file values. Git and Docker builds exclude the local file. Keep any
+OpenAI key in the API environment only.
 
-Run the focused quote API test in Docker:
+- Set `ALLOWED_ORIGINS` to comma-separated browser origins, including the scheme
+  and port, without a trailing slash. The example allows `http://localhost`
+  and Vite on `http://localhost:5173`. Existing configurations can still use
+  `FRONTEND_URL`. Use one name at a time.
+- The example loads the interpretation prompt and catalog attributes from
+  this API's own `/cdn` routes on port 8000. If you change the internal port
+  or `CDN_FOLDER`, update both URLs. A blank `RECOMMENDATION_PROMPT_URL`
+  uses the bundled recommendation prompt.
+- Leave `OPENAI_API_KEY` blank for local attribute matching and text-based
+  Quote recommendations. Add a key to enable model requests. If the
+  interpretation prompt is missing, Quote receives an empty filter list.
+
+After editing `.env`, run `docker compose up -d --force-recreate` for Compose.
+For a development container with this directory mounted at `/app`, restart
+the container to reload the file.
+
+Set the widget's `intentApi.baseUrl` to `http://localhost:8000` for local use.
+Interactive API documentation is available at `http://localhost:8000/docs`.
+
+## Check the API
 
 ```bash
-docker compose -f services/intent-engine/compose.yaml run --rm --entrypoint pytest intent-engine -q tests/unit/test_quote_recommendations.py
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS http://127.0.0.1:8000/v1/intent/interpret \
+  -H 'Content-Type: application/json' \
+  -d '{"intent":{"text":"blue jacket","signals":{}},"attributes":[{"code":"color","options":[{"label":"Blue","value":"57"}]}]}'
 ```
 
-Quote sends `POST /v1/intent/recommend` with `intentText`, an empty `filters` object, and candidate products. The response contains ordered `suggestions` with product SKUs.
+With the example configuration the response includes a color filter for value
+`57`. Run the configuration and Quote checks in an isolated container.
 
-API documentation is available at `http://localhost:8000/docs`.
-
-## Run Intent Service API
 ```bash
-curl -X GET http://127.0.0.1:8000/api/health
-curl -X POST http://127.0.0.1:8000/api/intent/interpret   -H "Content-Type: application/json"   -d '{"intent":"light jacket for cold runs"}'
+docker compose run --rm -e OPENAI_API_KEY= --entrypoint pytest intent-engine -q tests/unit/test_environment.py tests/unit/test_quote_recommendations.py tests/integration/test_quote_cors.py
 ```
 
 ## Launch Python docker service
 Local environment in dev mode
 ```bash
-cd intent-engine
 docker build \
   -t intent-service \
   -f docker/Dockerfile \
